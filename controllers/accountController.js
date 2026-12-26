@@ -6,6 +6,7 @@ exports.googleStart = (req, res) => {
   if (!google.configured()) {
     return res.status(503).render('message', {
       title: 'Google sign-in not configured',
+      eyebrow: 'Customer account',
       description: '',
       message: 'Guest enquiry and WhatsApp are still available. Add Google OAuth credentials to enable customer accounts.',
       back: '/'
@@ -19,6 +20,7 @@ exports.googleCallback = async (req, res) => {
     res.clearCookie('oauth_state', google.cookieOptions());
     return res.status(503).render('message', {
       title: 'Google sign-in not configured',
+      eyebrow: 'Customer account',
       description: '',
       message: 'Guest enquiry and WhatsApp are still available. Add Google OAuth credentials to enable customer accounts.',
       back: '/'
@@ -58,6 +60,7 @@ exports.googleCallback = async (req, res) => {
     res.clearCookie('oauth_state', google.cookieOptions());
     res.status(400).render('message', {
       title: 'Sign-in failed',
+      eyebrow: 'Customer account',
       description: '',
       message: e.publicMessage || 'Google sign-in could not be completed. Please try again.',
       back: '/'
@@ -71,7 +74,9 @@ exports.account = async (req, res) => {
   res.render('account', {
     title: 'My courier account',
     description: 'Manage your contact and WhatsApp consent.',
-    customer: c
+    customer: c,
+    updated: req.query.updated === '1',
+    optedout: req.query.optedout === '1'
   });
 };
 

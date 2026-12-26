@@ -1,1 +1,59 @@
-<%- include('partials/head') %><section class="admin narrow"><div class="admin-head"><div><p class="eyebrow"><i></i> Customer account</p><h1>Hello, <%= customer.name %>.</h1><p><%= customer.email %></p></div><form method="post" action="/account/logout"><button class="secondary dark">Sign out</button></form></div><div class="panel"><h2>WhatsApp follow-up preference</h2><p>Website signup or browsing is <b>not</b> consent. Choose below only if you want a small, finite sequence of courier follow-ups. You can opt out anytime or reply STOP.</p><% if(customer.whatsappOptIn&&!customer.optedOut){ %><div class="status-good">Opted in on <%= new Date(customer.optInAt).toLocaleDateString('en-IN') %>. Follow-up step <%= customer.followupStep||0 %>.</div><form method="post" action="/account/optout"><button class="danger">Stop all WhatsApp follow-ups</button></form><% } else { %><form method="post" action="/account/consent" class="stack"><label>WhatsApp number<input name="phone" inputmode="numeric" required placeholder="919977153076"></label><label class="check"><input type="checkbox" name="purposeConsent" value="yes" required><span>I explicitly agree to receive a limited sequence of courier service follow-ups on WhatsApp. I understand I can reply STOP.</span></label><button class="primary">Save my opt-in</button></form><% } %></div></section><%- include('partials/footer') %>
+<%- include('partials/head') %>
+<%
+const initials = String(customer.name || customer.email || 'C')
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map(part => part[0]?.toUpperCase() || '')
+  .join('');
+%>
+<section class="admin narrow account-shell">
+  <div class="account-hero">
+    <div class="account-profile">
+      <div class="account-avatar" aria-hidden="true"><%= initials %></div>
+      <div>
+        <p class="eyebrow"><i></i> Customer account</p>
+        <h1>Hello, <%= customer.name %>.</h1>
+        <p class="account-email"><%= customer.email %></p>
+        <span class="account-badge">Verified with Google</span>
+      </div>
+    </div>
+    <form method="post" action="/account/logout">
+      <button class="secondary dark" type="submit">Sign out</button>
+    </form>
+  </div>
+
+  <% if (updated) { %>
+    <div class="status-good">Your WhatsApp follow-up preference has been saved.</div>
+  <% } %>
+  <% if (optedout) { %>
+    <div class="status-good">You have opted out of all automated WhatsApp follow-ups.</div>
+  <% } %>
+
+  <div class="panel account-panel">
+    <h2>WhatsApp follow-up preference</h2>
+    <p>Website signup or browsing is <b>not</b> consent. Choose below only if you want a small, finite sequence of courier follow-ups. You can opt out anytime or reply STOP.</p>
+    <% if (customer.whatsappOptIn && !customer.optedOut) { %>
+      <div class="status-good">
+        Opted in on <%= new Date(customer.optInAt).toLocaleDateString('en-IN') %>
+        <% if (customer.phone) { %> · <%= customer.phone %><% } %>
+        · Follow-up step <%= customer.followupStep || 0 %>.
+      </div>
+      <form method="post" action="/account/optout">
+        <button class="danger" type="submit">Stop all WhatsApp follow-ups</button>
+      </form>
+    <% } else { %>
+      <form method="post" action="/account/consent" class="stack">
+        <label>WhatsApp number<input name="phone" inputmode="numeric" required value="<%= customer.phone || '' %>" placeholder="919977153076"></label>
+        <label class="check"><input type="checkbox" name="purposeConsent" value="yes" required><span>I explicitly agree to receive a limited sequence of courier service follow-ups on WhatsApp. I understand I can reply STOP.</span></label>
+        <button class="primary" type="submit">Save my opt-in</button>
+      </form>
+    <% } %>
+  </div>
+
+  <div class="account-footer-links">
+    <a class="secondary dark" href="/">← Back to booking page</a>
+    <a class="primary" href="<%= waLink %>" target="_blank" rel="noopener">Chat on WhatsApp</a>
+  </div>
+</section>
+<%- include('partials/footer') %>

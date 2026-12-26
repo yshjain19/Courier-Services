@@ -1,1 +1,13 @@
-<%- include('partials/head') %><section class="center-card"><h1><%= title %></h1><p><%= message %></p><a class="primary" href="<%= back %>">Go back</a></section><%- include('partials/footer') %>
+<%- include('partials/head') %>
+<section class="center-card message-card">
+  <% if (typeof eyebrow !== 'undefined' && eyebrow) { %>
+    <p class="eyebrow message-eyebrow"><i></i> <%= eyebrow %></p>
+  <% } %>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <div class="message-actions">
+    <a class="primary" href="<%= back %>">Go back</a>
+    <a class="secondary dark" href="<%= waLink %>" target="_blank" rel="noopener">WhatsApp counter</a>
+  </div>
+</section>
+<%- include('partials/footer') %>

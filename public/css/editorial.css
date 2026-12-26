@@ -145,3 +145,194 @@
   .hero-owner { line-height: 1.05 !important; }
   .courier-list > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Google Sign-In UI, customer account and status cards */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.nav-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border-radius: 11px;
+  border: 1px solid #dbc4a6;
+  background: #fff;
+  color: #3d2415;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px #5c361412;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.nav-google:hover {
+  transform: translateY(-1px);
+  border-color: #c28e50;
+  box-shadow: 0 8px 20px #5c36141e;
+}
+.nav-google:focus-visible, .google-btn:focus-visible {
+  outline: 3px solid #ffd447;
+  outline-offset: 2px;
+}
+.nav-google.signed-in {
+  background: #fff4d6;
+  border-color: #d4a14c;
+}
+.google-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  color: #7d6352;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.google-divider::before, .google-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e8d9c5;
+}
+.google-btn {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid #d9c2a5;
+  background: #fff;
+  color: #382215;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px #5c361410;
+  transition: transform .2s, box-shadow .2s, border-color .2s, background-color .2s;
+}
+.google-btn:hover {
+  background: #fffaf0;
+  border-color: #be8a4c;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px #5c361418;
+}
+.google-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #786050;
+  font-size: 12px;
+}
+.account-shell {
+  padding-top: clamp(32px, 5vw, 60px);
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+.account-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid #e8cfae;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #fffaf0, #f7e6cb);
+  box-shadow: 0 12px 32px #57301212;
+}
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.account-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #ffd447, #d99024);
+  color: #3b2314;
+  font: 800 22px Georgia, serif;
+  box-shadow: 0 8px 20px #8f572233;
+}
+.account-hero h1 {
+  font: 700 clamp(28px, 4vw, 40px)/1.08 Georgia, serif !important;
+  margin: 4px 0;
+  color: #382215;
+}
+.account-email {
+  margin: 0 0 8px;
+  color: #654531;
+}
+.account-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #fff;
+  border: 1px solid #dfcaa9;
+  color: #5a3820;
+  font-size: 11px;
+  font-weight: 700;
+}
+.account-panel {
+  border-color: #e7cfb4;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px #5730120f;
+}
+.account-footer-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.message-card {
+  border: 1px solid #e7cfb4;
+  background: linear-gradient(160deg, #fffdf9, #fff5e3);
+}
+.message-eyebrow {
+  justify-content: center;
+  margin: 0 0 10px;
+  color: #85471f;
+}
+.message-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .nav {
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .nav .brand small {
+    display: none;
+  }
+  .nav-actions {
+    gap: 6px;
+  }
+  .nav-google {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .nav-wa {
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+  .account-profile {
+    align-items: flex-start;
+  }
+}
