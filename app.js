@@ -9,13 +9,14 @@ const accountRoutes = require('./routes/accountRoutes');
 const followups = require('./services/followupScheduler');
 const whatsapp = require('./services/whatsappService');
 const analytics = require('./services/analyticsService');
+const store = require('./models/store');
 const app = express();
 const siteUrl = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').replace(/\/$/, '');
 const isLocal = /localhost|127\.0\.0\.1/.test(siteUrl);
 const production = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER_EXTERNAL_URL);
 // A fresh deployment can serve the brochure without storing customer data or exposing private routes.
 const publicPreview = production && (!process.env.OWNER_PASSWORD || !process.env.SESSION_SECRET ||
-  (Boolean(process.env.RENDER_EXTERNAL_URL) && !process.env.DATA_PATH));
+  (Boolean(process.env.RENDER_EXTERNAL_URL) && !process.env.DATA_PATH && !store.usesPostgres));
 app.locals.publicPreview = publicPreview;
 app.set('view engine', 'ejs'); app.set('views', path.join(__dirname, 'views')); app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: { directives: { "script-src": ["'self'"], "style-src": ["'self'", "'unsafe-inline'"], "img-src": ["'self'", 'data:'] } } }));
@@ -29,21 +30,33 @@ if (publicPreview) {
     next();
   });
 } else {
-  app.use((req, res, next) => {
-    if (req.method === 'GET' && ['/', '/madhur-courier', '/privacy'].includes(req.path)) analytics.trackPage(req);
+  app.use(async (req, res, next) => {
+    if (req.method === 'GET' && ['/', '/madhur-courier', '/privacy'].includes(req.path)) {
+      await analytics.trackPage(req).catch(() => console.warn('Analytics write failed'));
+    }
     next();
   });
   app.use('/', accountRoutes);
   app.use('/owner', ownerRoutes);
-  app.use('/webhooks/whatsapp', webhookRoutes);
+  if (!production) app.use('/webhooks/whatsapp', webhookRoutes);
 }
 app.use('/', publicRoutes);
-app.get('/health', (req, res) => res.json({
-  ok: true,
-  storage: publicPreview ? 'disabled' : process.env.DATA_PATH ? 'configured' : 'local',
-  liveMessaging: !publicPreview && whatsapp.configured(),
-  publicPreview
-}));
+app.get('/health', async (req, res) => {
+  if (!publicPreview && store.usesPostgres) {
+    try {
+      await store.ready();
+      await store.read();
+    } catch {
+      return res.status(503).json({ ok: false, storage: 'unavailable' });
+    }
+  }
+  res.json({
+    ok: true,
+    storage: publicPreview ? 'disabled' : store.usesPostgres ? 'postgres' : process.env.DATA_PATH ? 'configured' : 'local',
+    liveMessaging: !publicPreview && whatsapp.configured(),
+    publicPreview
+  });
+});
 app.use((req,res)=>res.status(404).render('message',{title:'Page not found',description:'',message:'The page you requested does not exist.',back:'/'}));
 app.use((err,req,res,next)=>{console.error(err);res.status(500).render('message',{title:'Something went wrong',description:'',message:'Please try again shortly.',back:'/'});});
 if (require.main === module) {

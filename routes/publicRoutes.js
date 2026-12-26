@@ -8,12 +8,12 @@ router.get('/', controller.home);
 router.get('/madhur-courier', controller.madhur);
 router.get('/privacy', controller.privacy);
 
-router.get('/go/whatsapp', (req, res) => {
-  if (!res.app.locals.publicPreview) analytics.trackClick(req, 'whatsapp');
+router.get('/go/whatsapp', async (req, res) => {
+  if (!res.app.locals.publicPreview) await analytics.trackClick(req, 'whatsapp').catch(() => console.warn('Analytics write failed'));
   res.redirect(res.locals.rawWa);
 });
-router.get('/go/review', (req, res) => {
-  if (!res.app.locals.publicPreview) analytics.trackClick(req, 'review');
+router.get('/go/review', async (req, res) => {
+  if (!res.app.locals.publicPreview) await analytics.trackClick(req, 'review').catch(() => console.warn('Analytics write failed'));
   res.redirect(process.env.GOOGLE_REVIEW_URL || 'https://maps.app.goo.gl/fgYxejKryHKUWdYM7');
 });
 
