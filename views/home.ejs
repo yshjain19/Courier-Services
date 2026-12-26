@@ -1,0 +1,54 @@
+<%- include('partials/head') %>
+<section class="hero booking-hero" aria-labelledby="home-title">
+  <figure class="booking-portrait">
+    <img src="/images/baba-portrait.jpg" alt="Portrait of Baba, supplied by the courier counter" width="1188" height="1324" fetchpriority="high">
+  </figure>
+  <div class="hero-form" id="book"><%- include('partials/enquiry',{source:'home'}) %></div>
+  <div class="hero-copy">
+    <div class="eyebrow">RAJWADA, INDORE</div>
+    <h1 id="home-title"><%= business %></h1>
+    <p class="booking-tagline">Ek hi jagah, multiple courier options.</p>
+    <p class="booking-detail" lang="hi">अपने destination PIN के लिए courier rates और safe packing की जानकारी मुफ़्त पाएं।</p>
+    <div class="hero-contact"><span lang="hi">नितीश जैन</span> <a class="hero-phone" href="tel:+919977153076">+91 99771 53076</a></div>
+    <p class="hero-address">6, Prince Yashwant Rd, near Rajwada, Nihalpura, Kanungo Bakhal, Rajwada, Indore, Madhya Pradesh 452007.</p>
+    <div class="hero-actions">
+      <a class="primary" href="#book">Quick enquiry</a>
+      <a class="secondary" href="<%= waLink %>" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="secondary" href="tel:+919977153076">Direct Call</a>
+      <a class="secondary" href="<%= mapsUrl %>" target="_blank" rel="noopener">Google Maps ↗</a>
+    </div>
+  </div>
+</section>
+
+<%
+const services = [
+  ['Madhur Courier', 'Parcel and document booking at our local counter.', '/madhur-courier'],
+  ['DTDC', 'Ask about domestic parcel and document options.'],
+  ['Sky King', 'Check service availability for your destination.'],
+  ['Nandan', 'Ask about booking and handover at the counter.'],
+  ['GMS', 'Ask about coverage and the rate for your shipment.'],
+  ['Express', 'Ask about faster options and estimated delivery.'],
+  ['Delhivery', 'Check parcel availability for your destination PIN.'],
+  ['Amazon', 'Ask which Amazon-related shipments we can accept.']
+];
+%>
+<section class="section services booking-services" id="services">
+  <div class="section-intro">
+    <div class="eyebrow">COURIER OPTIONS</div>
+    <h2>Compare services <em>at one counter.</em></h2>
+    <p>Availability, rates and delivery estimates depend on the destination PIN and parcel details.</p>
+  </div>
+  <div class="booking-service-grid">
+    <% for (const [name, description, details] of services) { %>
+      <article class="booking-service">
+        <h3><%= name %></h3>
+        <p><%= description %></p>
+        <a href="<%= details || '#book' %>" aria-label="<%= details ? 'View details for ' : 'Enquire about ' %><%= name %>"><%= details ? 'View service' : 'Check availability' %> <span aria-hidden="true">→</span></a>
+      </article>
+    <% } %>
+  </div>
+</section>
+<section class="steps section"><div><div class="eyebrow light"><i></i> Simple booking</div><h2>From your hands to<br><em>their doorstep.</em></h2><a class="review" href="<%= mapsUrl %>" target="_blank" rel="noopener"><span>★</span><div><b>Google Review Dein</b><small>Actual customer? Share an honest review—any rating is welcome.</small></div><strong>↗</strong></a></div><ol><li><b>01</b><div><h3>Share your details</h3><p>Enter your name, mobile number and destination PIN. No account needed.</p></div></li><li><b>02</b><div><h3>Get owner assistance</h3><p>Nitish Jain reviews the enquiry and contacts you with available options.</p></div></li><li><b>03</b><div><h3>Confirm at the counter</h3><p>Final availability, rate and booking are confirmed directly.</p></div></li></ol></section>
+<section class="section local"><div><div class="eyebrow"><i></i> Find the branch</div><h2>Local help,<br><em>one tap away.</em></h2><p><b>6, Prince Yashwant Rd, near Rajwada, Nihalpura, Kanungo Bakhal, Rajwada, Indore, Madhya Pradesh 452007.</b></p><p>Use the Google listing for live directions and current hours.</p><div class="hero-actions"><a class="primary" href="<%= mapsUrl %>" target="_blank" rel="noopener">Open Google Maps ↗</a><a class="secondary dark" href="tel:+919977153076">Call <%= phoneDisplay %></a></div></div><figure class="shop-photo tilt"><img src="/images/madhur-storefront-person-removed.jpg" alt="Madhur Communication local courier counter storefront in Rajwada, Indore" loading="lazy" width="1007" height="1562"><figcaption><b>Madhur Courier Services</b><small>Real branch storefront · Rajwada, Indore</small></figcaption></figure></section>
+<%- include('partials/gallery') %>
+<%- include('partials/footer') %>
