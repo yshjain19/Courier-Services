@@ -1,1 +1,31 @@
-const express=require('express');const{rateLimit}=require('express-rate-limit');const c=require('../controllers/publicController'),analytics=require('../services/analyticsService'),r=express.Router();r.get('/',c.home);r.get('/madhur-courier',c.madhur);r.get('/privacy',c.privacy);r.get('/go/whatsapp',(req,res)=>{analytics.trackClick(req,'whatsapp');res.redirect(res.locals.rawWa);});r.get('/go/review',(req,res)=>{analytics.trackClick(req,'review');res.redirect(process.env.GOOGLE_REVIEW_URL||'https://maps.app.goo.gl/fgYxejKryHKUWdYM7');});r.post('/enquiry',rateLimit({windowMs:900000,limit:8}),c.enquiry);r.get('/robots.txt',(req,res)=>res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /owner/\nDisallow: /webhooks/\nSitemap: ${res.locals.siteUrl}/sitemap.xml\n`));r.get('/sitemap.xml',(req,res)=>res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${res.locals.siteUrl}/</loc></url><url><loc>${res.locals.siteUrl}/madhur-courier</loc></url><url><loc>${res.locals.siteUrl}/privacy</loc></url></urlset>`));module.exports=r;
+const express = require('express');
+const { rateLimit } = require('express-rate-limit');
+const controller = require('../controllers/publicController');
+const analytics = require('../services/analyticsService');
+const router = express.Router();
+
+router.get('/', controller.home);
+router.get('/madhur-courier', controller.madhur);
+router.get('/privacy', controller.privacy);
+
+router.get('/go/whatsapp', (req, res) => {
+  if (!res.app.locals.publicPreview) analytics.trackClick(req, 'whatsapp');
+  res.redirect(res.locals.rawWa);
+});
+router.get('/go/review', (req, res) => {
+  if (!res.app.locals.publicPreview) analytics.trackClick(req, 'review');
+  res.redirect(process.env.GOOGLE_REVIEW_URL || 'https://maps.app.goo.gl/fgYxejKryHKUWdYM7');
+});
+
+router.post('/enquiry', rateLimit({ windowMs: 900000, limit: 8 }), (req, res) => {
+  if (res.app.locals.publicPreview) return res.status(503).send('Online enquiries are paused. Please call or WhatsApp the counter.');
+  return controller.enquiry(req, res);
+});
+
+router.get('/robots.txt', (req, res) => res.type('text/plain').send(
+  `User-agent: *\nAllow: /\nDisallow: /owner/\nDisallow: /webhooks/\nSitemap: ${res.locals.siteUrl}/sitemap.xml\n`
+));
+router.get('/sitemap.xml', (req, res) => res.type('application/xml').send(
+  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${res.locals.siteUrl}/</loc></url><url><loc>${res.locals.siteUrl}/madhur-courier</loc></url><url><loc>${res.locals.siteUrl}/privacy</loc></url></urlset>`
+));
+module.exports = router;

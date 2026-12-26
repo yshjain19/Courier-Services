@@ -46,6 +46,8 @@ Google requires an exact redirect URI match and HTTPS outside localhost. Never c
 
 ## Render deployment
 
+An unconfigured production instance starts as a public preview. It serves the site and direct contact links. It does not collect enquiries or analytics or expose owner, account, or messaging routes. To activate the full app on Render, set `OWNER_PASSWORD` and `SESSION_SECRET`, and point `DATA_PATH` to an attached persistent disk. The app uses Render's public URL automatically when `SITE_URL` is unset.
+
 1. Put this folder in your own Git repository and create a Render Blueprint from `render.yaml`.
 2. The Blueprint uses `npm ci`, `npm start`, binds Render’s `PORT`, and checks `/health`.
 3. Set `SITE_URL` to the public HTTPS origin with no trailing slash, `OWNER_PASSWORD`, and Google callback values. Add Meta values only when ready.

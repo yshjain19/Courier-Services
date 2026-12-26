@@ -1,1 +1,10 @@
+<% if (publicPreview) { %>
+  <section class="enquiry">
+    <div class="form-head"><span>Courier enquiry</span></div>
+    <p>Online callback requests are paused. Call or WhatsApp the counter for courier availability and rates.</p>
+    <a class="primary" href="<%= waLink %>" target="_blank" rel="noopener">WhatsApp the counter</a>
+    <a class="secondary" href="tel:+919977153076">Direct Call</a>
+  </section>
+<% } else { %>
 <form class="enquiry" action="/enquiry" method="post"><div class="form-head"><span>Quick enquiry</span><b>No signup needed</b></div><input type="hidden" name="source" value="<%= source %>"><label>Your name<input name="name" minlength="2" maxlength="80" required autocomplete="name" placeholder="Full name"></label><label>Mobile number<input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="tel" placeholder="10-digit number"></label><label>Destination PIN code<input name="destinationPincode" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" required autocomplete="postal-code" placeholder="6-digit India PIN code"></label><button class="primary wide" type="submit">Request a callback <span>→</span></button><small>Enquiry only—this does not opt you into marketing or automated WhatsApp messages.</small></form>
+<% } %>
