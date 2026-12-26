@@ -25,7 +25,13 @@ router.post('/enquiry', rateLimit({ windowMs: 900000, limit: 8 }), (req, res) =>
 router.get('/robots.txt', (req, res) => res.type('text/plain').send(
   `User-agent: *\nAllow: /\nDisallow: /owner/\nDisallow: /webhooks/\nSitemap: ${res.locals.siteUrl}/sitemap.xml\n`
 ));
-router.get('/sitemap.xml', (req, res) => res.type('application/xml').send(
-  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${res.locals.siteUrl}/</loc></url><url><loc>${res.locals.siteUrl}/madhur-courier</loc></url><url><loc>${res.locals.siteUrl}/privacy</loc></url></urlset>`
-));
+router.get('/sitemap.xml', (req, res) => {
+  const origin = res.locals.siteUrl;
+  const urls = ['/', '/madhur-courier', '/privacy']
+    .map(p => `  <url><loc>${origin}${p}</loc></url>`)
+    .join('\n');
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
+});
 module.exports = router;

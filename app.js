@@ -13,9 +13,10 @@ const google = require('./services/googleAuthService');
 const auth = require('./services/authService');
 const store = require('./models/store');
 const app = express();
-const siteUrl = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').replace(/\/$/, '');
-const isLocal = /localhost|127\.0\.0\.1/.test(siteUrl);
+const defaultPublicUrl = 'https://courierservice.bitbros.in';
 const production = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER_EXTERNAL_URL);
+const siteUrl = (process.env.SITE_URL || (production ? defaultPublicUrl : 'http://localhost:3000')).replace(/\/$/, '');
+const isLocal = /localhost|127\.0\.0\.1/.test(siteUrl);
 // A fresh deployment can serve the brochure without storing customer data or exposing private routes.
 const publicPreview = production && (!process.env.OWNER_PASSWORD || !process.env.SESSION_SECRET ||
   (Boolean(process.env.RENDER_EXTERNAL_URL) && !process.env.DATA_PATH && !store.usesPostgres));
