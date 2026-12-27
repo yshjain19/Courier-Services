@@ -29,7 +29,7 @@ router.post('/enquiry', rateLimit({ windowMs: 900000, limit: 8 }), (req, res) =>
 });
 
 router.get('/robots.txt', (req, res) => res.type('text/plain').send(
-  `User-agent: *\nAllow: /\nDisallow: /owner/\nDisallow: /webhooks/\nDisallow: /auth/\nDisallow: /account\nSitemap: ${res.locals.siteUrl}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\nDisallow: /owner/\nDisallow: /admin/\nDisallow: /webhooks/\nDisallow: /auth/\nDisallow: /account\nSitemap: ${res.locals.siteUrl}/sitemap.xml\n`
 ));
 router.get('/sitemap.xml', (req, res) => {
   const origin = res.locals.siteUrl;

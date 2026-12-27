@@ -54,7 +54,10 @@ exports.googleCallback = async (req, res) => {
     });
     auth.setCustomer(res, customer.id);
     res.clearCookie('oauth_state', google.cookieOptions());
-    if (auth.setGoogleOwner(res, profile.email)) return res.redirect('/owner/');
+    if (auth.setGoogleOwner(res, profile.email)) {
+      await store.audit('admin.google_login', { email: profile.email });
+      return res.redirect('/owner');
+    }
     res.redirect('/account');
   } catch (e) {
     console.warn('Google sign-in callback failed:', e.message);
@@ -120,6 +123,8 @@ exports.optout = async (req, res) => {
 };
 
 exports.logout = (req, res) => {
+  const currentOwner = auth.ownerSession(req);
+  if (currentOwner?.googleEmail) auth.clear(res);
   auth.clearCustomer(res);
   res.redirect('/');
 };

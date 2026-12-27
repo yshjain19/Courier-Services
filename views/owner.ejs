@@ -1,5 +1,208 @@
-<%- include('partials/head') %><section class="admin"><div class="admin-head"><div><p class="eyebrow"><i></i> Private owner inbox</p><h1>Business overview</h1><p>Leads, customer consent and privacy-conscious traffic metrics.</p></div><form method="post" action="/owner/logout"><button class="secondary dark">Sign out</button></form></div><% if(imported){ %><div class="status-good"><%= imported %> customers imported.</div><% } %><% if(campaign){ %><div class="status-good">Campaign recorded: <%= campaign %> eligible recipients.</div><% } %>
-<div class="metrics"><article><small>7-day pageviews</small><b><%= stats7.pageviews %></b><span>Public pages loaded</span></article><article><small>Approx. 7-day visitors</small><b><%= stats7.approxVisitors %></b><span>Daily rotating anonymous keys</span></article><article><small>7-day new enquiries</small><b><%= stats7.enquiries %></b><span>Identifiable leads</span></article><article><small>Total customer signups</small><b><%= db.customers.filter(c=>c.accountCreatedAt).length %></b><span>Google-created accounts</span></article><article><small>Total imported customers</small><b><%= db.customers.filter(c=>c.importedAt).length %></b><span>Database records</span></article><article><small>30-day WhatsApp clicks</small><b><%= stats30.whatsappClicks %></b><span>Click ≠ confirmed contact</span></article></div><p class="metric-note">Approximate visitors are privacy-preserving estimates: raw IPs are never stored, repeat visits across different days may count again, and blockers/proxies affect accuracy. Admin and static routes are excluded.</p>
-<div class="panel"><div class="panel-head"><h2>Enquiry inbox</h2><span><%= db.leads.length %> total</span></div><div class="lead-grid"><% if(!db.leads.length){ %><p>No enquiries yet.</p><% } %><% db.leads.forEach(l=>{ %><article class="lead"><div><span class="pill"><%= l.status %></span><small><%= new Date(l.createdAt).toLocaleString('en-IN') %></small></div><h3><%= l.name %> · <a href="tel:+91<%= l.mobile %>"><%= l.mobile %></a></h3><% if(l.destinationPincode){ %><p>Destination PIN: <b><%= l.destinationPincode %></b></p><p>Quick enquiry · No WhatsApp marketing opt-in</p><% } else { %><p><b><%= l.pickup||'—' %></b> → <b><%= l.destination||'—' %></b></p><p><%= l.service||'Not specified' %> · <%= l.parcel||'No parcel details' %></p><% } %><form method="post" action="/owner/leads/<%= l.id %>/status"><select name="status"><option <%= l.status==='new'?'selected':'' %>>new</option><option <%= l.status==='contacted'?'selected':'' %>>contacted</option><option <%= l.status==='closed'?'selected':'' %>>closed</option></select><button>Update</button></form></article><% }) %></div></div>
-<div class="admin-columns"><div class="panel"><h2>Import customers</h2><p>CSV columns: <code>name, phone, whatsapp_opt_in, opt_in_at, opt_in_source, opted_out</code>.</p><form class="stack" method="post" action="/owner/import/preview" enctype="multipart/form-data"><input type="file" name="customers" accept=".csv,text/csv" required><button class="primary">Preview CSV safely</button></form></div><div class="panel"><h2>WhatsApp template campaign</h2><p>Only recorded opt-ins with date/source are eligible. Dry run is the safe default.</p><form class="stack" method="post" action="/owner/campaigns"><label>Purpose<select name="purpose"><option value="service_update">Service update</option><option value="review_request">Honest review request</option></select></label><label>Approved Meta template<input name="template" required placeholder="approved_template_name"></label><label>Language<input name="language" value="en_US"></label><label>Mode<select name="mode"><option value="dry-run">Dry run only</option><option value="live">Live (requires server enablement)</option></select></label><label class="check"><input type="checkbox" name="actualCustomers" value="yes"><span>Review recipients, if used, are actual customers.</span></label><label>For live send, type SEND<input name="authorize" placeholder="SEND"></label><button class="primary">Create campaign</button><small>Live configured: <%= liveConfigured?'Yes':'No — safely blocked' %></small></form></div></div>
-<div class="panel"><h2>Customers & consent</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone/email</th><th>Source</th><th>Opt-in</th><th>Follow-up</th><th>Action</th></tr></thead><tbody><% db.customers.forEach(c=>{ %><tr><td><%= c.name %></td><td><%= c.phone||c.email||'—' %></td><td><%= c.accountCreatedAt?'Google signup':'CSV import' %></td><td><%= c.whatsappOptIn&&!c.optedOut?'Yes':'No' %></td><td><%= c.followupStep||0 %></td><td><% if(!c.optedOut){ %><form method="post" action="/owner/customers/<%= c.id %>/optout"><button class="danger small">Opt out</button></form><% } %></td></tr><% }) %></tbody></table></div></div></section><%- include('partials/footer') %>
+<%- include('partials/head') %>
+<section class="admin admin-dashboard">
+  <div class="admin-hero-bar">
+    <div>
+      <p class="eyebrow"><i></i> Private admin workspace</p>
+      <h1>Admin dashboard</h1>
+      <p class="admin-sub">Signed in as <span class="admin-chip"><%= adminLabel %></span> · Enquiries, Google signups, consent &amp; traffic.</p>
+    </div>
+    <div class="admin-top-actions">
+      <a class="secondary dark" href="/">View website ↗</a>
+      <form method="post" action="/owner/logout">
+        <button class="secondary dark" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+
+  <% if (imported) { %><div class="status-good"><%= imported %> customers imported successfully.</div><% } %>
+  <% if (campaign) { %><div class="status-good">Campaign recorded: <%= campaign %> eligible recipients.</div><% } %>
+  <% if (updated) { %><div class="status-good">Lead status updated.</div><% } %>
+
+  <div class="metrics">
+    <article><small>7-day pageviews</small><b><%= stats7.pageviews %></b><span>Public pages loaded</span></article>
+    <article><small>Approx. 7-day visitors</small><b><%= stats7.approxVisitors %></b><span>Daily rotating keys</span></article>
+    <article><small>7-day new enquiries</small><b><%= stats7.enquiries %></b><span>Identifiable leads</span></article>
+    <article><small>Open leads (new)</small><b><%= leadCounts.new %></b><span><%= leadCounts.all %> total enquiries</span></article>
+    <article><small>Google signups</small><b><%= customers.filter(c => c.accountCreatedAt).length %></b><span><%= customers.filter(c => c.isAdminAccount).length %> admin account(s)</span></article>
+    <article><small>30-day WhatsApp clicks</small><b><%= stats30.whatsappClicks %></b><span>Click ≠ confirmed contact</span></article>
+  </div>
+  <p class="metric-note">Approximate visitors are privacy-preserving estimates: raw IPs are never stored, repeat visits across days may count again, and blockers/proxies affect accuracy.</p>
+
+  <div class="panel admin-panel">
+    <div class="panel-head admin-panel-head">
+      <div>
+        <h2>Enquiry inbox</h2>
+        <span class="panel-muted">Showing <%= filteredLeads.length %> of <%= leadCounts.all %> enquiries</span>
+      </div>
+      <form class="admin-search" method="get" action="/owner">
+        <% if (statusFilter !== 'all') { %><input type="hidden" name="status" value="<%= statusFilter %>"><% } %>
+        <input name="q" value="<%= searchQuery %>" placeholder="Search name, mobile, PIN, courier…">
+        <button class="primary" type="submit">Filter</button>
+      </form>
+    </div>
+
+    <div class="admin-tabs" role="navigation" aria-label="Filter leads by status">
+      <a class="<%= statusFilter === 'all' ? 'active' : '' %>" href="/owner">All (<%= leadCounts.all %>)</a>
+      <a class="<%= statusFilter === 'new' ? 'active' : '' %>" href="/owner?status=new">New (<%= leadCounts.new %>)</a>
+      <a class="<%= statusFilter === 'contacted' ? 'active' : '' %>" href="/owner?status=contacted">Contacted (<%= leadCounts.contacted %>)</a>
+      <a class="<%= statusFilter === 'closed' ? 'active' : '' %>" href="/owner?status=closed">Closed (<%= leadCounts.closed %>)</a>
+    </div>
+
+    <div class="lead-grid">
+      <% if (!filteredLeads.length) { %><p class="panel-muted">No matching enquiries yet.</p><% } %>
+      <% for (const l of filteredLeads) { %>
+        <% const digits = String(l.mobile || '').replace(/\D/g, '').slice(-10); %>
+        <article class="lead admin-lead">
+          <div class="lead-top">
+            <div>
+              <span class="pill pill-<%= l.status %>"><%= l.status %></span>
+              <% if (l.source) { %><span class="pill pill-source"><%= l.source %></span><% } %>
+            </div>
+            <small><%= new Date(l.createdAt).toLocaleString('en-IN') %></small>
+          </div>
+          <h3><%= l.name %> · <a href="tel:+91<%= digits %>">+91 <%= digits %></a></h3>
+          <% if (l.destinationPincode) { %>
+            <p>Destination PIN: <b><%= l.destinationPincode %></b> · Quick enquiry (no marketing opt-in)</p>
+          <% } else { %>
+            <p><b><%= l.pickup || '—' %></b> → <b><%= l.destination || '—' %></b> · <%= l.service || 'Not specified' %></p>
+          <% } %>
+          <div class="lead-actions">
+            <% if (digits.length === 10) { %>
+              <a class="lead-btn" href="tel:+91<%= digits %>">Call</a>
+              <a class="lead-btn wa" href="https://wa.me/91<%= digits %>?text=<%= encodeURIComponent(`Namaste ${l.name} ji, All Courier Services se aapki courier enquiry (${l.destinationPincode || ''}) ke baare mein sampark kar rahe hain.`) %>" target="_blank" rel="noopener">WhatsApp</a>
+            <% } %>
+            <form method="post" action="/owner/leads/<%= l.id %>/status" class="lead-status-form">
+              <select name="status" aria-label="Status for <%= l.name %>">
+                <option value="new" <%= l.status === 'new' ? 'selected' : '' %>>new</option>
+                <option value="contacted" <%= l.status === 'contacted' ? 'selected' : '' %>>contacted</option>
+                <option value="closed" <%= l.status === 'closed' ? 'selected' : '' %>>closed</option>
+              </select>
+              <button class="lead-btn dark" type="submit">Update</button>
+            </form>
+          </div>
+        </article>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="panel admin-panel">
+    <div class="panel-head">
+      <h2>Customers, Google signups &amp; consent</h2>
+      <span class="panel-muted"><%= customers.length %> total</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Email / Phone</th>
+            <th>Source</th>
+            <th>Last login</th>
+            <th>Opt-in</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!customers.length) { %>
+            <tr><td colspan="7" class="panel-muted">No customer signups or imports yet.</td></tr>
+          <% } %>
+          <% for (const c of customers) { %>
+            <tr>
+              <td><b><%= c.name %></b></td>
+              <td><% if (c.isAdminAccount) { %><span class="pill pill-admin">Admin</span><% } else { %><span class="pill pill-source">Customer</span><% } %></td>
+              <td><%= c.email || c.phone || '—' %><% if (c.email && c.phone) { %><br><small><%= c.phone %></small><% } %></td>
+              <td><%= c.accountCreatedAt ? 'Google signup' : 'CSV import' %></td>
+              <td><%= c.accountLastLogin ? new Date(c.accountLastLogin).toLocaleString('en-IN') : '—' %></td>
+              <td><%= c.whatsappOptIn && !c.optedOut ? 'Yes' : (c.optedOut ? 'Opted out' : 'No') %></td>
+              <td>
+                <% if (!c.optedOut) { %>
+                  <form method="post" action="/owner/customers/<%= c.id %>/optout">
+                    <button class="danger small" type="submit">Opt out</button>
+                  </form>
+                <% } else { %>
+                  <span class="panel-muted">—</span>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-columns">
+    <div class="panel admin-panel">
+      <h2>Import customers</h2>
+      <p>CSV columns: <code>name, phone, whatsapp_opt_in, opt_in_at, opt_in_source, opted_out</code>.</p>
+      <form class="stack" method="post" action="/owner/import/preview" enctype="multipart/form-data">
+        <input type="file" name="customers" accept=".csv,text/csv" required>
+        <button class="primary" type="submit">Preview CSV safely</button>
+      </form>
+    </div>
+
+    <div class="panel admin-panel">
+      <h2>WhatsApp template campaign</h2>
+      <p>Only recorded opt-ins with date/source are eligible. Dry run is the safe default.</p>
+      <form class="stack" method="post" action="/owner/campaigns">
+        <label>Purpose
+          <select name="purpose">
+            <option value="service_update">Service update</option>
+            <option value="review_request">Honest review request</option>
+          </select>
+        </label>
+        <label>Approved Meta template<input name="template" required placeholder="approved_template_name"></label>
+        <label>Language<input name="language" value="en_US"></label>
+        <label>Mode
+          <select name="mode">
+            <option value="dry-run">Dry run only</option>
+            <option value="live">Live (requires server enablement)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="actualCustomers" value="yes"><span>Review recipients, if used, are actual customers.</span></label>
+        <label>For live send, type SEND<input name="authorize" placeholder="SEND"></label>
+        <button class="primary" type="submit">Create campaign</button>
+        <small>Live configured: <%= liveConfigured ? 'Yes' : 'No — safely blocked' %></small>
+      </form>
+    </div>
+  </div>
+
+  <div class="admin-columns">
+    <div class="panel admin-panel">
+      <h2>Recent campaigns</h2>
+      <% if (!recentCampaigns.length) { %>
+        <p class="panel-muted">No campaigns created yet.</p>
+      <% } else { %>
+        <ul class="admin-feed">
+          <% for (const camp of recentCampaigns) { %>
+            <li>
+              <b><%= camp.template %></b>
+              <span class="pill pill-source"><%= camp.mode %></span>
+              <small><%= camp.eligible %> eligible · <%= new Date(camp.createdAt).toLocaleString('en-IN') %></small>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </div>
+
+    <div class="panel admin-panel">
+      <h2>Recent admin activity</h2>
+      <% if (!recentAudit.length) { %>
+        <p class="panel-muted">No activity recorded yet.</p>
+      <% } else { %>
+        <ul class="admin-feed">
+          <% for (const entry of recentAudit) { %>
+            <li>
+              <b><%= entry.action %></b>
+              <% if (entry.details?.email) { %><span>· <%= entry.details.email %></span><% } %>
+              <% if (entry.details?.status) { %><span>· <%= entry.details.status %></span><% } %>
+              <% if (entry.details?.count !== undefined) { %><span>· <%= entry.details.count %> rows</span><% } %>
+              <small><%= new Date(entry.at).toLocaleString('en-IN') %></small>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

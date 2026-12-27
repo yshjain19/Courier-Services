@@ -52,6 +52,9 @@ const initials = String(customer.name || customer.email || 'C')
   </div>
 
   <div class="account-footer-links">
+    <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+      <a class="primary" href="/owner">Open Admin Dashboard →</a>
+    <% } %>
     <a class="secondary dark" href="/">← Back to booking page</a>
     <a class="primary" href="<%= waLink %>" target="_blank" rel="noopener">Chat on WhatsApp</a>
   </div>
