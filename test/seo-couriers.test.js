@@ -42,11 +42,11 @@ test.after(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test('homepage removes DTDC and GMS, uses XpressBees and Nandan Courier, renders wordmark logo, and links all couriers', async () => {
+test('homepage removes DTDC and GMS, uses Express B and Nandan Courier, renders wordmark logo, and links all couriers', async () => {
   const html = await (await fetch(`${base}/`)).text();
   assert.doesNotMatch(html, /\bDTDC\b/i);
   assert.doesNotMatch(html, /\bGMS\b/i);
-  assert.match(html, /XpressBees/);
+  assert.match(html, /Express B/);
   assert.match(html, /Nandan Courier/);
   assert.match(html, /Amazon/);
   assert.match(html, /all-courier-services-logo\.png/);

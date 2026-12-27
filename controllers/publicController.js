@@ -64,8 +64,8 @@ function buildCourierSchemas(res, courier) {
 }
 
 exports.home = (req, res) => render(res, 'home', {
-  title: 'Multi-Courier Booking in Rajwada, Indore – Madhur, XpressBees, Nandan Courier, Sky King, Delhivery & Amazon',
-  description: 'Independent multi-courier counter near Rajwada, Indore. Check PIN availability and rates for Madhur Courier, XpressBees, Nandan Courier, Sky King, Delhivery and Amazon shipping.'
+  title: 'Multi-Courier Booking in Rajwada, Indore – Madhur, Express B, Nandan Courier, Sky King, Delhivery & Amazon',
+  description: 'Independent multi-courier counter near Rajwada, Indore. Check PIN availability and rates for Madhur Courier, Express B, Nandan Courier, Sky King, Delhivery and Amazon shipping.'
 });
 
 exports.courier = courier => (req, res) => render(res, 'courier', {
