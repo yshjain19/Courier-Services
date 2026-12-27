@@ -17,6 +17,7 @@
   <% if (imported) { %><div class="status-good"><%= imported %> customers imported successfully.</div><% } %>
   <% if (campaign) { %><div class="status-good">Campaign recorded: <%= campaign %> eligible recipients.</div><% } %>
   <% if (updated) { %><div class="status-good">Lead status updated.</div><% } %>
+  <% if (reset) { %><div class="status-good">All test enquiries, signups, campaigns and analytics have been reset to zero.</div><% } %>
 
   <div class="metrics">
     <article><small>7-day pageviews</small><b><%= stats7.pageviews %></b><span>Public pages loaded</span></article>
@@ -203,6 +204,16 @@
         </ul>
       <% } %>
     </div>
+  </div>
+
+  <div class="panel admin-panel admin-danger-zone">
+    <h2>Reset test data</h2>
+    <p>Permanently clears all enquiries, customer signups/imports, campaigns, and analytics so every dashboard counter starts from <b>0</b>.</p>
+    <form class="stack" method="post" action="/owner/reset">
+      <label class="check"><input type="checkbox" name="confirmCheck" value="yes" required><span>I understand this permanently deletes all stored test leads, customers, campaigns, and traffic stats.</span></label>
+      <label>Type <b>RESET</b> to confirm<input name="confirmText" placeholder="RESET" autocomplete="off" required></label>
+      <button class="danger" type="submit">Reset all data to 0</button>
+    </form>
   </div>
 </section>
 <%- include('partials/footer') %>

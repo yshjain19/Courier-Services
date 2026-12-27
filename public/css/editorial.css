@@ -642,6 +642,16 @@
   margin-left: auto;
   color: #786050;
 }
+.admin-danger-zone {
+  border-color: #e4b5af;
+  background: #fff8f7;
+}
+.admin-danger-zone h2 {
+  color: #84261e;
+}
+.admin-danger-zone .danger {
+  width: fit-content;
+}
 @media (max-width: 760px) {
   .admin-search {
     width: 100%;

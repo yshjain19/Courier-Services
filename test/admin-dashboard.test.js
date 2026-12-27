@@ -127,6 +127,40 @@ test('admin dashboard renders KPIs, lead filters, Call/WhatsApp links, admin bad
 
     const home = await (await fetch(`${base}/`, { headers: { cookie: cookieHeader } })).text();
     assert.match(home, /href="\/owner">Admin<\/a>/);
+
+    const badReset = await fetch(`${base}/owner/reset`, {
+      method: 'POST',
+      headers: { cookie: cookieHeader, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ confirmCheck: 'yes', confirmText: 'NOPE' })
+    });
+    assert.equal(badReset.status, 400);
+    const stillThere = JSON.parse(fs.readFileSync(path.join(tmp, 'store.json'), 'utf8'));
+    assert.equal(stillThere.leads.length, 2);
+
+    const unauthReset = await fetch(`${base}/owner/reset`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ confirmCheck: 'yes', confirmText: 'RESET' }),
+      redirect: 'manual'
+    });
+    assert.equal(unauthReset.status, 302);
+    assert.equal(unauthReset.headers.get('location'), '/owner/login');
+
+    const goodReset = await fetch(`${base}/owner/reset`, {
+      method: 'POST',
+      headers: { cookie: cookieHeader, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ confirmCheck: 'yes', confirmText: 'RESET' }),
+      redirect: 'manual'
+    });
+    assert.equal(goodReset.status, 302);
+    assert.equal(goodReset.headers.get('location'), '/owner?reset=1');
+
+    const cleared = JSON.parse(fs.readFileSync(path.join(tmp, 'store.json'), 'utf8'));
+    assert.equal(cleared.leads.length, 0);
+    assert.equal(cleared.customers.length, 0);
+    assert.equal(cleared.campaigns.length, 0);
+    assert.equal(cleared.analytics.length, 0);
+    assert.equal(cleared.audit[0].action, 'admin.data_reset');
   } finally {
     if (prevSecret === undefined) delete process.env.SESSION_SECRET;
     else process.env.SESSION_SECRET = prevSecret;

@@ -81,7 +81,8 @@ exports.dashboard = async (req, res) => {
     liveConfigured: whatsapp.configured(),
     imported: req.query.imported,
     campaign: req.query.campaign,
-    updated: req.query.updated
+    updated: req.query.updated,
+    reset: req.query.reset
   });
 };
 
@@ -200,4 +201,29 @@ exports.campaign = async (req, res) => {
   await store.add('campaigns', campaign);
   await store.audit('campaign.created', { id: campaign.id, mode, eligible: eligible.length, by: req.ownerLabel || 'owner' });
   res.redirect(`/owner?campaign=${encodeURIComponent(`${mode}:${eligible.length}`)}`);
+};
+
+exports.resetData = async (req, res) => {
+  if (req.body.confirmCheck !== 'yes' || String(req.body.confirmText || '').trim() !== 'RESET') {
+    return res.status(400).render('message', {
+      title: 'Confirmation required',
+      eyebrow: 'Admin dashboard',
+      description: '',
+      message: 'Check the confirmation box and type RESET exactly to clear all test enquiries, signups, campaigns and analytics.',
+      back: '/owner'
+    });
+  }
+  await store.mutate(db => {
+    db.leads = [];
+    db.customers = [];
+    db.campaigns = [];
+    db.analytics = [];
+    db.audit = [{
+      id: store.id('audit'),
+      action: 'admin.data_reset',
+      details: { by: req.ownerLabel || 'owner' },
+      at: new Date().toISOString()
+    }];
+  });
+  res.redirect('/owner?reset=1');
 };
