@@ -2,10 +2,16 @@
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
+  "@id": siteUrl + "/#business",
   "name": business,
+  "alternateName": ["All Courier Service", "All Courier Services Indore", "All Courier Services Rajwada"],
   "url": siteUrl,
   "logo": siteUrl + "/images/all-courier-services-logo.png",
-  "image": siteUrl + "/images/madhur-storefront-person-removed.jpg",
+  "image": [
+    siteUrl + "/images/madhur-storefront-person-removed.jpg",
+    siteUrl + "/images/madhur-counter-interior.jpg",
+    siteUrl + "/images/madhur-direction-sign.jpg"
+  ],
   "telephone": "+91 99771 53076",
   "founder": owner,
   "sameAs": [schemaMaps],
@@ -16,6 +22,13 @@ const localBusinessSchema = {
     "addressRegion": "Madhya Pradesh",
     "postalCode": "452007",
     "addressCountry": "IN"
+  },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+91-99771-53076",
+    "contactType": "customer service",
+    "areaServed": "IN",
+    "availableLanguage": ["Hindi", "English"]
   },
   "areaServed": ["Indore", "Rajwada, Indore", "Madhya Pradesh"],
   "description": "Independent local multi-courier booking and enquiry counter in Rajwada, Indore for Madhur Courier, Express B, Nandan Courier, Sky King, Delhivery and Amazon shipping enquiries.",
@@ -32,6 +45,7 @@ const localBusinessSchema = {
     }))
   }
 };
+const canonicalUrl = siteUrl + (path === '/' ? '/' : path);
 %>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> | <%= business %></title><meta name="description" content="<%= description || '' %>"><% if(noindex){ %><meta name="robots" content="noindex,nofollow"><% } %><link rel="canonical" href="<%= siteUrl + (path === '/' ? '/' : path) %>"><link rel="icon" type="image/webp" href="/images/courier-logo.webp"><link rel="apple-touch-icon" href="/images/courier-logo.webp"><meta property="og:site_name" content="<%= business %>"><meta property="og:locale" content="en_IN"><meta property="og:title" content="<%= title %>"><meta property="og:description" content="<%= description || '' %>"><meta property="og:type" content="website"><meta property="og:url" content="<%= siteUrl + path %>"><meta property="og:image" content="<%= siteUrl %>/images/all-courier-services-logo.png"><meta name="twitter:card" content="summary"><meta name="google-site-verification" content="EnLbl75cQCS5MsXSJhMQ62Zr1UZWaKBpBKLRi_DERaE"><meta name="theme-color" content="#4b2b17"><link rel="stylesheet" href="/css/site.css?v=20261226-6"><link rel="stylesheet" href="/css/editorial.css?v=6"><script type="application/ld+json"><%- JSON.stringify(localBusinessSchema) %></script><% if (typeof extraSchema !== 'undefined' && Array.isArray(extraSchema)) { %><% for (const schema of extraSchema) { %><script type="application/ld+json"><%- JSON.stringify(schema) %></script><% } %><% } %></head><body>
+<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> | <%= business %></title><meta name="description" content="<%= description || '' %>"><% if(noindex){ %><meta name="robots" content="noindex,nofollow"><% } else { %><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"><% } %><link rel="canonical" href="<%= canonicalUrl %>"><link rel="icon" type="image/webp" href="/images/courier-logo.webp"><link rel="apple-touch-icon" href="/images/courier-logo.webp"><meta property="og:site_name" content="<%= business %>"><meta property="og:locale" content="en_IN"><meta property="og:title" content="<%= title %>"><meta property="og:description" content="<%= description || '' %>"><meta property="og:type" content="website"><meta property="og:url" content="<%= canonicalUrl %>"><meta property="og:image" content="<%= siteUrl %>/images/all-courier-services-logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<%= title %>"><meta name="twitter:description" content="<%= description || '' %>"><meta name="twitter:image" content="<%= siteUrl %>/images/all-courier-services-logo.png"><meta name="google-site-verification" content="EnLbl75cQCS5MsXSJhMQ62Zr1UZWaKBpBKLRi_DERaE"><meta name="theme-color" content="#4b2b17"><link rel="stylesheet" href="/css/site.css?v=20261226-6"><link rel="stylesheet" href="/css/editorial.css?v=6"><script type="application/ld+json"><%- JSON.stringify(localBusinessSchema) %></script><% if (typeof extraSchema !== 'undefined' && Array.isArray(extraSchema)) { %><% for (const schema of extraSchema) { %><script type="application/ld+json"><%- JSON.stringify(schema) %></script><% } %><% } %></head><body>
 <header class="nav"><a class="brand brand-has-wordmark" href="/" aria-label="<%= business %> — Home"><img class="brand-wordmark" src="/images/all-courier-services-logo.png" width="192" height="64" alt="<%= business %>"></a><nav><a href="/#services">Services</a><a href="<%= mapsUrl %>" target="_blank" rel="noopener">Google Review Dein</a></nav><div class="nav-actions"><% if (!publicPreview) { %><% if (signedInCustomer) { %><a class="nav-google signed-in" href="/account">My account</a><% } else { %><a class="nav-google" href="/auth/google" aria-label="Sign in with Google"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg><span>Sign in</span></a><% } %><% } %><a class="nav-wa" href="<%= waLink %>" target="_blank" rel="noopener">WhatsApp</a></div></header><main><div class="cursor-glow" aria-hidden="true"></div>

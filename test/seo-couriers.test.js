@@ -53,6 +53,10 @@ test('homepage removes DTDC and GMS, uses Express B and Nandan Courier, renders 
   assert.match(html, /courier-logo\.webp/);
   assert.match(html, /google-site-verification/);
   assert.match(html, /hasOfferCatalog/);
+  assert.match(html, /"@type":"WebSite"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /All Courier Service/);
+  assert.match(html, /index,follow,max-image-preview:large,max-snippet:-1/);
   for (const item of couriers) {
     assert.ok(html.includes(`href="${item.path}"`), `missing link to ${item.path}`);
   }
@@ -80,14 +84,20 @@ test('all 6 courier SEO pages return 200 with unique canonicals and Service/FAQ 
   assert.equal((await fetch(`${base}/gms-courier`)).status, 404);
 });
 
-test('sitemap.xml lists homepage, privacy, and all 6 courier pages on custom domain', async () => {
+test('sitemap.xml lists homepage images, privacy, and all 6 courier pages on custom domain', async () => {
   const xml = await (await fetch(`${base}/sitemap.xml`)).text();
   assert.ok(xml.includes('<loc>https://courierservice.bitbros.in/</loc>'));
   assert.ok(xml.includes('<loc>https://courierservice.bitbros.in/privacy</loc>'));
+  assert.ok(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+  assert.ok(xml.includes('<image:loc>https://courierservice.bitbros.in/images/madhur-storefront-person-removed.jpg</image:loc>'));
   assert.doesNotMatch(xml, /dtdc|gms/i);
   for (const item of couriers) {
     assert.ok(xml.includes(`<loc>https://courierservice.bitbros.in${item.path}</loc>`));
   }
+  const robots = await (await fetch(`${base}/robots.txt`)).text();
+  assert.ok(robots.includes('Disallow: /auth/'));
+  assert.ok(robots.includes('Disallow: /account'));
+  assert.ok(robots.includes('Sitemap: https://courierservice.bitbros.in/sitemap.xml'));
 });
 
 test('logo and favicon assets are served cleanly', async () => {

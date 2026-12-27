@@ -14,20 +14,7 @@ function buildCourierSchemas(res, courier) {
       serviceType: `${courier.name} courier enquiry`,
       description: courier.description,
       url: pageUrl,
-      provider: {
-        '@type': 'LocalBusiness',
-        name: res.locals.business,
-        telephone: '+91 99771 53076',
-        url: origin,
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: '6, Prince Yashwant Rd, near Rajwada, Nihalpura, Kanungo Bakhal, Rajwada',
-          addressLocality: 'Indore',
-          addressRegion: 'Madhya Pradesh',
-          postalCode: '452007',
-          addressCountry: 'IN'
-        }
-      },
+      provider: { '@id': `${origin}/#business` },
       areaServed: { '@type': 'City', name: 'Indore' }
     },
     {
@@ -63,10 +50,61 @@ function buildCourierSchemas(res, courier) {
   ];
 }
 
-exports.home = (req, res) => render(res, 'home', {
-  title: 'Multi-Courier Booking in Rajwada, Indore – Madhur, Express B, Nandan Courier, Sky King, Delhivery & Amazon',
-  description: 'Independent multi-courier counter near Rajwada, Indore. Check PIN availability and rates for Madhur Courier, Express B, Nandan Courier, Sky King, Delhivery and Amazon shipping.'
-});
+exports.home = (req, res) => {
+  const origin = res.locals.siteUrl;
+  const homeSchemas = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: res.locals.business,
+      alternateName: ['All Courier Service', 'All Courier Services Indore'],
+      url: `${origin}/`
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Which courier services can I enquire about at All Courier Services in Rajwada, Indore?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'You can enquire about Madhur Courier, Express B, Nandan Courier, Sky King, Delhivery and Amazon shipping options at our independent counter near Rajwada, Indore.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Where is All Courier Services located?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '6, Prince Yashwant Rd, near Rajwada, Nihalpura, Kanungo Bakhal, Rajwada, Indore, Madhya Pradesh 452007. Call or WhatsApp +91 99771 53076.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'How do I check courier rates and PIN code delivery availability?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Enter your name, mobile number and 6-digit India destination PIN code in the quick enquiry form, or call/WhatsApp +91 99771 53076. Availability and rates are confirmed directly at the counter.'
+          }
+        },
+        {
+          '@type': 'Question',
+          name: 'Is All Courier Services the official website of any listed courier company?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. We are an independent local multi-courier booking and enquiry counter in Rajwada, Indore. All courier names and trademarks belong to their respective owners.'
+          }
+        }
+      ]
+    }
+  ];
+  return render(res, 'home', {
+    title: 'All Courier Service – Multi-Courier Booking in Rajwada, Indore (Madhur, Express B, Nandan Courier, Sky King, Delhivery & Amazon)',
+    description: 'All Courier Services (All Courier Service) near Rajwada, Indore. Check PIN availability and rates for Madhur Courier, Express B, Nandan Courier, Sky King, Delhivery and Amazon shipping at one counter.',
+    extraSchema: homeSchemas
+  });
+};
 
 exports.courier = courier => (req, res) => render(res, 'courier', {
   title: courier.title,
