@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+<section class="subhero">
+  <div>
+    <div class="eyebrow light"><i></i> Independent local counter · Rajwada, Indore</div>
+    <h1><%= courier.heroHeadline %><br><em><%= courier.heroAccent %></em></h1>
+    <p><%= courier.heroIntro %></p>
+    <div class="hero-actions">
+      <a class="primary" href="#courier-form">Send enquiry →</a>
+      <a class="secondary pale" href="<%= waLink %>" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="secondary pale" href="<%= mapsUrl %>" target="_blank" rel="noopener">View Maps listing</a>
+    </div>
+  </div>
+  <div class="seal"><span><%= courier.sealLetter %></span><b>LOCAL<br>COUNTER</b><small>DIRECT SUPPORT</small></div>
+</section>
+
+<section class="section split">
+  <div>
+    <div class="eyebrow"><i></i> What you can do here</div>
+    <h2>Start with a quick<br><em>local enquiry.</em></h2>
+    <p>Share your destination PIN and mobile number. <%= owner %> can confirm availability, required packing and current counter rates for <%= courier.name %>.</p>
+    <p class="booking-detail" lang="hi"><%= courier.localNote %></p>
+    <ul class="ticks">
+      <% for (const item of courier.bullets) { %>
+        <li><%= item %></li>
+      <% } %>
+    </ul>
+    <a class="review bright" href="<%= mapsUrl %>" target="_blank" rel="noopener"><span>★</span><div><b>Leave an honest Google review</b><small>For actual customers; positive or critical feedback is equally welcome.</small></div><strong>↗</strong></a>
+  </div>
+  <div id="courier-form"><%- include('partials/enquiry', { source: courier.slug }) %></div>
+</section>
+
+<section class="section courier-links-section">
+  <div class="section-intro">
+    <div class="eyebrow"><i></i> More couriers at one counter</div>
+    <h2>Compare other <em>local options.</em></h2>
+    <p>Availability, rates and delivery estimates depend on the destination PIN and parcel details.</p>
+  </div>
+  <div class="courier-links-grid">
+    <% for (const other of couriers.filter(item => item.slug !== courier.slug)) { %>
+      <a class="courier-link-card" href="<%= other.path %>">
+        <b><%= other.name %></b>
+        <span>Check PIN &amp; rates →</span>
+      </a>
+    <% } %>
+  </div>
+</section>
+
+<section class="section faq-section">
+  <div class="section-intro">
+    <div class="eyebrow"><i></i> Common questions</div>
+    <h2>Quick answers before <em>you visit.</em></h2>
+  </div>
+  <div class="faq-list">
+    <article>
+      <h3>Is this the official website of <%= courier.name %>?</h3>
+      <p>No. <%= business %> is an independent local multi-courier booking and enquiry counter in Rajwada, Indore. All courier names and trademarks belong to their respective owners.</p>
+    </article>
+    <article>
+      <h3>How can I check <%= courier.name %> rates and PIN serviceability?</h3>
+      <p>Submit the 3-field quick enquiry form above with your 6-digit destination PIN code, or call/WhatsApp <%= phoneDisplay %>. Final availability, rates and delivery estimates are confirmed at the counter.</p>
+    </article>
+  </div>
+</section>
+
+<%- include('partials/gallery') %>
+<section class="disclaimer"><b>Independent counter notice</b><p>Courier names and marks (<%= courier.aliases %>) belong to their respective owners. Service availability, price and delivery estimate must be confirmed at the counter.</p></section>
+<%- include('partials/footer') %>

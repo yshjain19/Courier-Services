@@ -336,3 +336,114 @@
     align-items: flex-start;
   }
 }
+
+/* Brand wordmark logo & courier SEO landing pages */
+.brand-has-wordmark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.brand-wordmark {
+  display: block;
+  width: auto;
+  height: 48px;
+  max-width: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.brand-wordmark.on-dark {
+  height: 46px;
+  background: #fff;
+  padding: 5px 10px;
+  border-radius: 10px;
+  mix-blend-mode: normal;
+}
+.footer-managed {
+  display: block;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #e6d2b6;
+  margin-top: -2px;
+}
+.auth-card .brand-wordmark {
+  height: 52px;
+  align-self: center;
+}
+.brand-logo {
+  display: block;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  padding: 3px;
+}
+.courier-links-section {
+  padding-top: 20px;
+  padding-bottom: 30px;
+  width: min(94%, 1480px);
+  margin: auto;
+}
+.courier-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.courier-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #fffdf9;
+  border: 1px solid #ead8c4;
+  border-radius: 14px;
+  color: #3d2415;
+  box-shadow: 0 6px 18px #5730120c;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.courier-link-card:hover {
+  transform: translateY(-2px);
+  border-color: #c78d4a;
+  box-shadow: 0 10px 24px #57301218;
+}
+.courier-link-card span {
+  color: #87431f;
+  font-size: 13px;
+  font-weight: 700;
+}
+.faq-section {
+  width: min(94%, 1480px);
+  margin: auto;
+  padding-top: 28px;
+  padding-bottom: 44px;
+}
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.faq-list article {
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid #ead8c4;
+  background: #fffaf0;
+}
+.faq-list h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: #382215;
+}
+.faq-list p {
+  margin: 0;
+  color: #5f4738;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .brand-wordmark {
+    height: 34px;
+  }
+  .brand-wordmark.on-dark {
+    height: 40px;
+  }
+}

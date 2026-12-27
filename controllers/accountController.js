@@ -54,6 +54,7 @@ exports.googleCallback = async (req, res) => {
     });
     auth.setCustomer(res, customer.id);
     res.clearCookie('oauth_state', google.cookieOptions());
+    if (auth.setGoogleOwner(res, profile.email)) return res.redirect('/owner/');
     res.redirect('/account');
   } catch (e) {
     console.warn('Google sign-in callback failed:', e.message);

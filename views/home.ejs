@@ -8,7 +8,7 @@
     <div class="eyebrow">RAJWADA, INDORE</div>
     <h1 id="home-title"><%= business %></h1>
     <p class="booking-tagline">Ek hi jagah, multiple courier options.</p>
-    <p class="booking-detail" lang="hi">अपने destination PIN के लिए courier rates और safe packing की जानकारी मुफ़्त पाएं।</p>
+    <p class="booking-detail" lang="hi">अपने destination PIN के लिए Madhur Courier, Xpressbees (Express Bee), Shree Nandan Courier (Nandan Express), Sky King, GMS, Delhivery और Amazon parcel options के rates व safe packing की जानकारी मुफ़्त पाएं।</p>
     <div class="hero-contact"><span lang="hi">नितीश जैन</span> <a class="hero-phone" href="tel:+919977153076">+91 99771 53076</a></div>
     <p class="hero-address">6, Prince Yashwant Rd, near Rajwada, Nihalpura, Kanungo Bakhal, Rajwada, Indore, Madhya Pradesh 452007.</p>
     <div class="hero-actions">
@@ -20,30 +20,18 @@
   </div>
 </section>
 
-<%
-const services = [
-  ['Madhur Courier', 'Parcel and document booking at our local counter.', '/madhur-courier'],
-  ['DTDC', 'Ask about domestic parcel and document options.'],
-  ['Sky King', 'Check service availability for your destination.'],
-  ['Nandan', 'Ask about booking and handover at the counter.'],
-  ['GMS', 'Ask about coverage and the rate for your shipment.'],
-  ['Express', 'Ask about faster options and estimated delivery.'],
-  ['Delhivery', 'Check parcel availability for your destination PIN.'],
-  ['Amazon', 'Ask which Amazon-related shipments we can accept.']
-];
-%>
 <section class="section services booking-services" id="services">
   <div class="section-intro">
     <div class="eyebrow">COURIER OPTIONS</div>
     <h2>Compare services <em>at one counter.</em></h2>
-    <p>Availability, rates and delivery estimates depend on the destination PIN and parcel details.</p>
+    <p>Independent local booking counter in Rajwada, Indore. Availability, rates and delivery estimates depend on the destination PIN and parcel details.</p>
   </div>
   <div class="booking-service-grid">
-    <% for (const [name, description, details] of services) { %>
+    <% for (const item of couriers) { %>
       <article class="booking-service">
-        <h3><%= name %></h3>
-        <p><%= description %></p>
-        <a href="<%= details || '#book' %>" aria-label="<%= details ? 'View details for ' : 'Enquire about ' %><%= name %>"><%= details ? 'View service' : 'Check availability' %> <span aria-hidden="true">→</span></a>
+        <h3><%= item.shortName %></h3>
+        <p><%= item.cardDescription %></p>
+        <a href="<%= item.path %>" aria-label="View details for <%= item.name %>">View service <span aria-hidden="true">→</span></a>
       </article>
     <% } %>
   </div>

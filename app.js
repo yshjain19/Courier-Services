@@ -11,6 +11,7 @@ const whatsapp = require('./services/whatsappService');
 const analytics = require('./services/analyticsService');
 const google = require('./services/googleAuthService');
 const auth = require('./services/authService');
+const { couriers, byPath } = require('./models/couriers');
 const store = require('./models/store');
 const app = express();
 const defaultPublicUrl = 'https://courierservice.bitbros.in';
@@ -25,7 +26,7 @@ app.set('view engine', 'ejs'); app.set('views', path.join(__dirname, 'views')); 
 app.use(helmet({ contentSecurityPolicy: { directives: { "script-src": ["'self'"], "style-src": ["'self'", "'unsafe-inline'"], "img-src": ["'self'", 'data:'] } } }));
 app.use(express.urlencoded({ extended: false, limit: '150kb' })); app.use(express.json({ limit: '250kb' })); app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
 // Shared template values keep contact details and canonical URLs consistent.
-app.use((req, res, next) => { const phone=(process.env.OWNER_PHONE||'919977153076').replace(/\D/g,''); res.locals.business=process.env.BUSINESS_NAME||'All Courier Services';res.locals.owner=process.env.OWNER_NAME||'Nitish Jain';res.locals.phoneDisplay='+91 99771 53076';res.locals.waLink='/go/whatsapp';res.locals.mapsUrl='/go/review';res.locals.siteUrl=siteUrl;res.locals.path=req.path;res.locals.noindex=isLocal||req.path.startsWith('/owner');res.locals.schemaMaps=process.env.GOOGLE_REVIEW_URL||'https://maps.app.goo.gl/fgYxejKryHKUWdYM7';res.locals.rawWa=`https://wa.me/${phone}?text=${encodeURIComponent('Namaste Nitish ji, mujhe courier booking ke baare mein jaankari chahiye.')}`;res.locals.googleConfigured=!publicPreview&&google.configured();res.locals.signedInCustomer=!publicPreview&&Boolean(auth.customer(req));next();});
+app.use((req, res, next) => { const phone=(process.env.OWNER_PHONE||'919977153076').replace(/\D/g,''); res.locals.business=process.env.BUSINESS_NAME||'All Courier Services';res.locals.owner=process.env.OWNER_NAME||'Nitish Jain';res.locals.phoneDisplay='+91 99771 53076';res.locals.waLink='/go/whatsapp';res.locals.mapsUrl='/go/review';res.locals.siteUrl=siteUrl;res.locals.path=req.path;res.locals.noindex=isLocal||req.path.startsWith('/owner');res.locals.schemaMaps=process.env.GOOGLE_REVIEW_URL||'https://maps.app.goo.gl/fgYxejKryHKUWdYM7';res.locals.rawWa=`https://wa.me/${phone}?text=${encodeURIComponent('Namaste Nitish ji, mujhe courier booking ke baare mein jaankari chahiye.')}`;res.locals.couriers=couriers;res.locals.googleConfigured=!publicPreview&&google.configured();res.locals.signedInCustomer=!publicPreview&&Boolean(auth.customer(req));next();});
 if (publicPreview) {
   app.use((req, res, next) => {
     res.locals.noindex = true;
@@ -34,7 +35,7 @@ if (publicPreview) {
   });
 } else {
   app.use(async (req, res, next) => {
-    if (req.method === 'GET' && ['/', '/madhur-courier', '/privacy'].includes(req.path)) {
+    if (req.method === 'GET' && (['/', '/privacy'].includes(req.path) || byPath.has(req.path))) {
       await analytics.trackPage(req).catch(() => console.warn('Analytics write failed'));
     }
     next();

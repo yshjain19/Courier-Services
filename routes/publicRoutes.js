@@ -2,10 +2,16 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const controller = require('../controllers/publicController');
 const analytics = require('../services/analyticsService');
+const { couriers } = require('../models/couriers');
 const router = express.Router();
 
 router.get('/', controller.home);
 router.get('/madhur-courier', controller.madhur);
+for (const courier of couriers) {
+  if (courier.path !== '/madhur-courier') {
+    router.get(courier.path, controller.courier(courier));
+  }
+}
 router.get('/privacy', controller.privacy);
 
 router.get('/go/whatsapp', async (req, res) => {
@@ -27,7 +33,7 @@ router.get('/robots.txt', (req, res) => res.type('text/plain').send(
 ));
 router.get('/sitemap.xml', (req, res) => {
   const origin = res.locals.siteUrl;
-  const urls = ['/', '/madhur-courier', '/privacy']
+  const urls = ['/', ...couriers.map(item => item.path), '/privacy']
     .map(p => `  <url><loc>${origin}${p}</loc></url>`)
     .join('\n');
   res.type('application/xml').send(
