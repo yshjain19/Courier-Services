@@ -42,11 +42,12 @@ test.after(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test('homepage removes DTDC, uses Xpressbees, renders wordmark logo, and links all couriers', async () => {
+test('homepage removes DTDC and GMS, uses XpressBees and Nandan Courier, renders wordmark logo, and links all couriers', async () => {
   const html = await (await fetch(`${base}/`)).text();
   assert.doesNotMatch(html, /\bDTDC\b/i);
-  assert.match(html, /Xpressbees/);
-  assert.match(html, /Shree Nandan Courier/);
+  assert.doesNotMatch(html, /\bGMS\b/i);
+  assert.match(html, /XpressBees/);
+  assert.match(html, /Nandan Courier/);
   assert.match(html, /Amazon/);
   assert.match(html, /all-courier-services-logo\.png/);
   assert.match(html, /courier-logo\.webp/);
@@ -57,13 +58,15 @@ test('homepage removes DTDC, uses Xpressbees, renders wordmark logo, and links a
   }
 });
 
-test('all 7 courier SEO pages return 200 with unique canonicals and Service/FAQ schema', async () => {
+test('all 6 courier SEO pages return 200 with unique canonicals and Service/FAQ schema', async () => {
   const titles = new Set();
+  assert.equal(couriers.length, 6);
   for (const item of couriers) {
     const res = await fetch(`${base}${item.path}`);
     assert.equal(res.status, 200, `${item.path} should return 200`);
     const html = await res.text();
     assert.doesNotMatch(html, /\bDTDC\b/i);
+    assert.doesNotMatch(html, /\bGMS\b/i);
     assert.match(html, /Independent/);
     assert.ok(html.includes(`rel="canonical" href="https://courierservice.bitbros.in${item.path}"`));
     assert.match(html, /"@type":"Service"/);
@@ -74,13 +77,14 @@ test('all 7 courier SEO pages return 200 with unique canonicals and Service/FAQ 
     assert.ok(!titles.has(titleMatch[1]), `duplicate title on ${item.path}`);
     titles.add(titleMatch[1]);
   }
+  assert.equal((await fetch(`${base}/gms-courier`)).status, 404);
 });
 
-test('sitemap.xml lists homepage, privacy, and all 7 courier pages on custom domain', async () => {
+test('sitemap.xml lists homepage, privacy, and all 6 courier pages on custom domain', async () => {
   const xml = await (await fetch(`${base}/sitemap.xml`)).text();
   assert.ok(xml.includes('<loc>https://courierservice.bitbros.in/</loc>'));
   assert.ok(xml.includes('<loc>https://courierservice.bitbros.in/privacy</loc>'));
-  assert.doesNotMatch(xml, /dtdc/i);
+  assert.doesNotMatch(xml, /dtdc|gms/i);
   for (const item of couriers) {
     assert.ok(xml.includes(`<loc>https://courierservice.bitbros.in${item.path}</loc>`));
   }
